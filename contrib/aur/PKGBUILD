@@ -1,0 +1,54 @@
+# Maintainer: Alejandro Sanchez <https://github.com/AlejandroSanchez-dev>
+pkgname=cubby-git
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='The file manager that sorts itself: move something once and it learns'
+arch=('x86_64' 'aarch64')
+url='https://github.com/AlejandroSanchez-dev/Cubby'
+license=('GPL-3.0-or-later')
+depends=('gcc-libs' 'glibc')
+makedepends=('cargo' 'git')
+optdepends=('libnotify: desktop notifications support'
+            'dunst: notification daemon'
+            'swaync: notification daemon')
+provides=('cubby')
+conflicts=('cubby')
+options=('!lto')
+source=("$pkgname::git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$pkgname"
+  printf '%s.r%s.g%s' \
+    "$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)" \
+    "$(git rev-list --count HEAD)" \
+    "$(git rev-parse --short HEAD)"
+}
+
+prepare() {
+  cd "$pkgname"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release -p cubby-cli
+}
+
+check() {
+  cd "$pkgname"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo test --frozen --workspace
+}
+
+package() {
+  cd "$pkgname"
+  install -Dm755 target/release/cubby "$pkgdir/usr/bin/cubby"
+  # The packaged binary lives in /usr/bin, not ~/.cargo/bin.
+  install -Dm644 contrib/systemd/cubby.service "$pkgdir/usr/lib/systemd/user/cubby.service"
+  sed -i 's|%h/.cargo/bin/cubby|/usr/bin/cubby|' "$pkgdir/usr/lib/systemd/user/cubby.service"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

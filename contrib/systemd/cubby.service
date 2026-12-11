@@ -1,0 +1,12 @@
+[Unit]
+Description=Cubby: the file manager that sorts itself
+Documentation=https://github.com/AlejandroSanchez-dev/Cubby
+
+[Service]
+# `cargo install` puts the binary in ~/.cargo/bin.
+ExecStart=%h/.cargo/bin/cubby watch
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
