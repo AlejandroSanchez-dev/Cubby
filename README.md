@@ -1,6 +1,6 @@
 # Cubby
 
-**A file sorter for Linux that learns where things go. Move a file once and it remembers.**
+A file sorter for Linux that learns where things go. Move a file once and it remembers.
 
 ![Cubby moves a download to the folder where similar files live, then opens that folder from the notification](docs/cubby-demo.gif)
 
@@ -10,7 +10,7 @@ It is written in Rust. Right now it is v0.1: terminal plus desktop notifications
 
 ## Install
 
-**Arch / CachyOS** (builds from the PKGBUILD in `contrib/aur`):
+Arch / CachyOS (builds from the PKGBUILD in `contrib/aur`):
 
 ```bash
 git clone https://github.com/AlejandroSanchez-dev/Cubby.git
@@ -18,7 +18,7 @@ cd Cubby/contrib/aur
 makepkg -si
 ```
 
-**Any other distro** (needs a recent Rust toolchain):
+Any other distro (needs a recent Rust toolchain):
 
 ```bash
 git clone https://github.com/AlejandroSanchez-dev/Cubby.git
@@ -54,7 +54,7 @@ cubby forget campus.uni.es     # forget an origin rule
 
 By default it learns from `~/Documents`, `~/Pictures`, `~/Videos` and `~/Music`. A folder needs at least 2 files before Cubby will suggest it.
 
-Notifications have **Undo** and **Open folder** (opens your file manager with the file selected). When Cubby is unsure, the buttons are **Move to <folder>**.
+Notifications have Undo and Open folder (opens your file manager with the file selected). When Cubby is unsure, the buttons are "Move to `<folder>`".
 
 ## Settings
 
