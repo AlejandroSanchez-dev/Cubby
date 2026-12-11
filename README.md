@@ -1,16 +1,16 @@
 # Cubby
 
-**The file manager that sorts itself: move something once and it learns.**
+**A file sorter for Linux that learns where things go. Move a file once and it remembers.**
 
 ![Cubby moves a download to the folder where similar files live, then opens that folder from the notification](docs/cubby-demo.gif)
 
-A Linux app written in Rust. It watches Downloads and Desktop and moves each new file to the folder where similar files already live, with Undo. It learns from the folders you have already organised, so there is nothing to configure. It works on your real folders: what you see in Cubby is the same as what you see with `ls`, Dolphin or Nautilus.
+Cubby watches your Downloads and Desktop and moves each new file to the folder where similar files already are. You get a notification with Undo. There is nothing to configure: it looks at the folders you have already organised and works from there. It uses your real folders, so what Cubby shows is exactly what `ls`, Dolphin or Nautilus show.
 
-> Status: **v0.1** (terminal + desktop notifications). The "To sort" window arrives in v0.2.
+It is written in Rust. Right now it is v0.1: terminal plus desktop notifications. A "To sort" window comes in v0.2.
 
 ## Install
 
-**Arch / CachyOS** (build from source with the PKGBUILD in `contrib/aur`):
+**Arch / CachyOS** (builds from the PKGBUILD in `contrib/aur`):
 
 ```bash
 git clone https://github.com/AlejandroSanchez-dev/Cubby.git
@@ -18,7 +18,7 @@ cd Cubby/contrib/aur
 makepkg -si
 ```
 
-**Any distro** (requires a recent Rust toolchain):
+**Any other distro** (needs a recent Rust toolchain):
 
 ```bash
 git clone https://github.com/AlejandroSanchez-dev/Cubby.git
@@ -26,38 +26,42 @@ cd Cubby
 cargo install --path crates/cubby-cli
 ```
 
-## How it learns
+## How it works
 
-Cubby learns from the folders you have already organised. It indexes the file names inside them, and a new file goes where similar names live (rare words weigh more than common ones; the file type alone never moves anything). If one folder clearly wins, the file is moved and you get a notification with **Undo**. If not, it waits and offers the most likely folders as buttons. No rules to write, and nothing is stored about your files: move a file by hand and Cubby learns from it, because it simply looks at what is on disk. Only a short move history (for Undo) is kept, in `~/.local/share/cubby`.
+Cubby reads the file names inside your organised folders. When a new file arrives, it goes to the folder with the most similar names. Rare words count more than common ones, and the file type alone never moves anything.
 
-A name cannot tell what a brand-new subject is about, so there is an optional extra clue: the title of the page a download came from ([browser history](#browser-history-optional-off-by-default), off by default). Run `cubby explain file.pdf` any time to see why a file would go where it would.
+If one folder clearly wins, the file is moved and you can Undo from the notification. If it is not sure, it moves nothing and offers the most likely folders as buttons.
+
+It keeps no database of your files. If you move a file by hand, Cubby learns from it because it just looks at what is on disk. The only thing it stores is a short move history for Undo, in `~/.local/share/cubby`.
+
+A name sometimes says nothing about a new subject, so there is an optional extra clue: the title of the page the file was downloaded from (see [browser history](#browser-history-optional)). To see why Cubby would put a file somewhere, run `cubby explain file.pdf`.
 
 ## Usage
 
 ```bash
-cubby                          # watch Downloads and Desktop, sort what arrives
-cubby sort --dry-run           # show what Cubby would do with what is already in Downloads/Desktop
+cubby                          # watch Downloads and Desktop and sort what arrives
+cubby sort --dry-run           # show what it would do with what is already there
 cubby sort                     # do it, once
-cubby suggest file.pdf         # show where Cubby would put a file, without moving it
-cubby explain file.pdf         # ...and why: which words point to which folder
-cubby history                  # what Cubby did recently (and what you undid)
-cubby config                   # settings in effect (see below)
-cubby move file.pdf ~/Docs/PDF # move a file yourself (and remember its origin, if known)
+cubby suggest file.pdf         # where would this go? (moves nothing)
+cubby explain file.pdf         # same, plus which words point to which folder
+cubby history                  # recent moves, and what you undid
+cubby config                   # settings in effect
+cubby move file.pdf ~/Docs/PDF # move a file yourself
 cubby undo                     # put the last move back
 cubby rules                    # list origin rules
 cubby forget campus.uni.es     # forget an origin rule
 ```
 
-By default Cubby learns from `~/Documents`, `~/Pictures`, `~/Videos` and `~/Music`. A folder needs at least 2 files before it can be suggested.
+By default it learns from `~/Documents`, `~/Pictures`, `~/Videos` and `~/Music`. A folder needs at least 2 files before Cubby will suggest it.
 
-Every notification has **Undo** and **Open folder** (it opens your file manager with the file selected). When Cubby is not sure, the buttons are **Move to <folder>**.
+Notifications have **Undo** and **Open folder** (opens your file manager with the file selected). When Cubby is unsure, the buttons are **Move to <folder>**.
 
 ## Settings
 
-`cubby config init` creates `~/.config/cubby/config.toml`; every line is optional.
+`cubby config init` creates `~/.config/cubby/config.toml`. Every line is optional.
 
 ```toml
-auto_move = true          # false: only suggest, never move on its own
+auto_move = true          # false: only suggest, never move
 notifications = true
 browser_history = false   # see below
 # watch  = ["~/Downloads", "~/Desktop"]
@@ -65,18 +69,18 @@ browser_history = false   # see below
 # ignore = ["*.iso", "keep-*"]
 ```
 
-`cubby config` shows what is in effect, and a typo in the file is reported instead of silently ignored. Restart the service after editing (`systemctl --user restart cubby`).
+`cubby config` shows what is in effect, and a typo in the file gives an error instead of being ignored. After editing, restart with `systemctl --user restart cubby`.
 
-### Browser history (optional, off by default)
+### Browser history (optional)
 
-A file name cannot tell what a brand-new subject is about, but the page you downloaded it from can ("Software Engineering I - Campus Virtual"). With `browser_history = true` Cubby reads the download history of Chrome, Chromium, Brave, Vivaldi or Edge to get the **title of that page** and uses its words as extra clues.
+Off by default. With `browser_history = true`, Cubby reads the download history of Chrome, Chromium, Brave, Vivaldi or Edge and uses the title of the page a file came from as an extra clue ("Software Engineering I - Campus Virtual", for example).
 
-- Read-only and local: the history file is copied to a temporary file, one row is read, the copy is deleted.
-- Nothing from your history is stored or sent anywhere.
-- Prefer to not even have the code? Build without it: `cargo install --path crates/cubby-cli --no-default-features`.
+- It only reads. The history file is copied to a temp file, one row is read, and the copy is deleted.
+- Nothing is stored or sent anywhere.
+- If you would rather not have the code at all: `cargo install --path crates/cubby-cli --no-default-features`.
 - Firefox is not supported yet.
 
-## Start it automatically
+## Run it at login
 
 As a systemd user service (works on Hyprland and any other desktop):
 
@@ -87,38 +91,38 @@ systemctl --user daemon-reload
 systemctl --user enable --now cubby
 ```
 
-Useful commands:
+Handy commands:
 
 ```bash
-systemctl --user status cubby    # is it running?
-journalctl --user -u cubby -f    # live log of what it does
+systemctl --user status cubby    # running?
+journalctl --user -u cubby -f    # live log
 systemctl --user restart cubby   # after updating the binary
 systemctl --user disable --now cubby
 ```
 
-Prefer a single line in `hyprland.conf`? Use the full path, because Hyprland does not have `~/.cargo/bin` in its `PATH`:
+If you prefer a line in `hyprland.conf`, use the full path, since Hyprland does not have `~/.cargo/bin` in its `PATH`:
 
 ```
 exec-once = ~/.cargo/bin/cubby watch
 ```
 
-Do not use both at once.
+Use one or the other, not both.
+
+## Safety
+
+- It only moves files out of the input folders (Downloads and Desktop).
+- It never touches files already inside your folders.
+- Everything can be undone, and deleting means moving to the trash.
+
+More in [docs/VISION.md](docs/VISION.md).
 
 ## Roadmap
 
-- **v0.1 (now):** the watcher, learning from names, notifications, settings, history and `explain`.
-- **v0.2:** a small "To sort" window for what is waiting, instead of only notifications.
-- **Later:** a full file manager on the same idea, with themes following your desktop colours (Hyprland, pywal), and learning from moves made in other file managers.
+- **v0.1 (now):** watcher, learning from names, notifications, settings, history, `explain`.
+- **v0.2:** a small "To sort" window for files waiting for you, instead of only notifications.
+- **Later:** a full file manager built on the same idea, with themes that follow your desktop colours (Hyprland, pywal), and learning from moves made in other file managers.
 
-Cubby is young and has been tested on one setup (CachyOS, Hyprland, Chrome). Bug reports and ideas are very welcome in the [issues](https://github.com/AlejandroSanchez-dev/Cubby/issues).
-
-## Safety rules
-
-- It only moves files from input folders (Downloads and Desktop).
-- It never touches anything already inside your folders.
-- Everything can be undone; deleting means moving to the trash.
-
-More detail in [docs/VISION.md](docs/VISION.md).
+Cubby is young and I have only tested it on one setup (CachyOS, Hyprland, Chrome). If something breaks or you have an idea, open an [issue](https://github.com/AlejandroSanchez-dev/Cubby/issues).
 
 ## License
 
