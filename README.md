@@ -73,7 +73,7 @@ browser_history = false   # see below
 
 ### Browser history (optional)
 
-Off by default. With `browser_history = true`, Cubby reads the download history of Chrome, Chromium, Brave, Vivaldi or Edge and uses the title of the page a file came from as an extra clue ("Software Engineering I - Campus Virtual", for example).
+Off by default. With `browser_history = true`, Cubby reads the download history of Chrome, Chromium, Brave, Vivaldi or Edge and uses the title of the page a file came from as an extra clue.
 
 - It only reads. The history file is copied to a temp file, one row is read, and the copy is deleted.
 - Nothing is stored or sent anywhere.
@@ -82,7 +82,7 @@ Off by default. With `browser_history = true`, Cubby reads the download history 
 
 ## Run it at login
 
-As a systemd user service (works on Hyprland and any other desktop):
+As a systemd user service:
 
 ```bash
 mkdir -p ~/.config/systemd/user
@@ -91,7 +91,7 @@ systemctl --user daemon-reload
 systemctl --user enable --now cubby
 ```
 
-Handy commands:
+Other commands:
 
 ```bash
 systemctl --user status cubby    # running?
@@ -116,13 +116,7 @@ Use one or the other, not both.
 
 More in [docs/VISION.md](docs/VISION.md).
 
-## Roadmap
-
-- **v0.1 (now):** watcher, learning from names, notifications, settings, history, `explain`.
-- **v0.2:** a small "To sort" window for files waiting for you, instead of only notifications.
-- **Later:** a full file manager built on the same idea, with themes that follow your desktop colours (Hyprland, pywal), and learning from moves made in other file managers.
-
-Cubby is young and I have only tested it on one setup (CachyOS, Hyprland, Chrome). If something breaks or you have an idea, open an [issue](https://github.com/AlejandroSanchez-dev/Cubby/issues).
+I have only tested Cubby on one setup (CachyOS, Hyprland, Chrome). If something breaks or you have an idea, open an [issue](https://github.com/AlejandroSanchez-dev/Cubby/issues).
 
 ## License
 
